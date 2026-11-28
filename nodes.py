@@ -228,6 +228,8 @@ class AnimalPoseAndDetection:
 
         pose_model.cleanup()
 
+        if not kp2ds:
+            raise ValueError("No frames to process: the images input is an empty batch. Connect at least one frame.")
         kp2ds = np.concatenate(kp2ds, 0)
         pose_metas = load_pose_metas_from_kp2ds_seq(kp2ds, width=W, height=H)
 
@@ -573,6 +575,8 @@ class AnimalPoseDetectionOneToAllAnimation:
 
         pose_model.cleanup()
 
+        if not kp2ds:
+            raise ValueError("No frames to process: the images input is an empty batch. Connect at least one frame.")
         kp2ds = np.concatenate(kp2ds, 0)
         pose_metas = load_pose_metas_from_kp2ds_seq(kp2ds, width=W, height=H)
         tpl_dwposes = [aaposemeta_to_dwpose(meta) for meta in pose_metas]
