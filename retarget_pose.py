@@ -461,15 +461,15 @@ def retarget_pose(src_skeleton, dst_skeleton, all_src_skeleton,
         if use_edit_for_base:
             src_X, src_Y, src_length = get_length(src_skeleton_edit, limb)
             dst_X, dst_Y, dst_length = get_length(dst_skeleton_edit, limb)
-            if src_X is None or dst_X is None:
-                ratio = -1
+            if src_X is None or dst_X is None or not src_length or not ratio_src:
+                ratio = -1   # missing or zero-length bone (coincident keypoints): unknown, like a missing one
             else:
                 ratio = 1.0 * dst_length * ratio_dst / src_length / ratio_src
         else:
             src_X, src_Y, src_length = get_length(src_skeleton, limb)
             dst_X, dst_Y, dst_length = get_length(dst_skeleton, limb)
-            if src_X is None or dst_X is None:
-                ratio = -1
+            if src_X is None or dst_X is None or not src_length:
+                ratio = -1   # missing or zero-length bone (coincident keypoints): unknown, like a missing one
             else:
                 ratio = 1.0 * dst_length / src_length
 
