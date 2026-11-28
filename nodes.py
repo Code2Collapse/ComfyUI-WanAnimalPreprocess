@@ -329,6 +329,7 @@ class DrawAnimalViTPose:
 
         retargeted = pose_data.get("refer_pose_meta") is not None
         for idx, meta in enumerate(tqdm(pose_metas, desc="Drawing animal pose images")):
+            _IC.check()   # the Stop button works while a long clip is drawn (dossier P1)
             # L9.315 (same fix as WanAnimatePreprocessV2 L9.121 W6): without a retarget the metas are in SOURCE
             # pixels. Drawing them on a target-size canvas put a 1664x960 clip's skeleton off an 832x480 canvas
             # (all black). Draw on a source-size canvas, then padding-resize to the target (official Wan2.2 order).
