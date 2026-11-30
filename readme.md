@@ -195,3 +195,7 @@ frame. Before, a 1664x960 clip drawn at 832x480 came out black.
 Node panels from this pack were checked in both renderers, light and dark themes, two display scales and three zoom
 levels. Dim text, badges and chips now reach the WCAG contrast of 4.5:1, and the C2C colours apply wherever a panel is
 shown. Saved workflows are unchanged.
+
+## Changes
+
+- 2026-11-30: One-to-All alignment now matches upstream (ssj9596/One-to-All-Animation b3c9d886): the nose bone scales toward the neck, `draw_head` off hides the nose too, weak head limbs are drawn dimmed instead of hidden, and a zero-length spine bone no longer mirrors the pose. Pose images from these paths can differ slightly from earlier versions.
