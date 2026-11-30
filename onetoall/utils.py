@@ -213,6 +213,7 @@ def draw_bodypose_aligned(canvas, candidate, subset, score, plan=None):
         [85, 0, 255],     # R_Knee-R_B_Paw
         [170, 0, 255],    # Nose-L_Eye
         [255, 0, 255],    # Nose-R_Eye
+        [255, 0, 170],    # keypoint 16 (R_B_Paw) dot only: no wrap onto L_Eye's colour (upstream colours[16])
     ]
 
     HIDE_JOINTS = set()

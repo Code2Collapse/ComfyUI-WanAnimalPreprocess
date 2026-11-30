@@ -31,7 +31,7 @@ keypoint_list = [
 # Skeleton connections (1-indexed) for bone length calculation and retargeting
 # Using 1-indexed to match the original kijai convention
 limbSeq = [
-    [3, 4],              # Nose to Neck
+    [4, 3],              # Neck to Nose: Neck is the root, so head motion never drags the body (owner 2026-11-30)
     [4, 5],              # Neck to Tail (spine)
     [4, 6], [6, 7], [7, 8],      # Left front leg (Neck→L_Shoulder→L_Elbow→L_F_Paw)
     [4, 9], [9, 10], [10, 11],   # Right front leg (Neck→R_Shoulder→R_Elbow→R_F_Paw)

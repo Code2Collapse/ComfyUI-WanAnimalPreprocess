@@ -305,6 +305,7 @@ def align_to_pose(ref_dwpose, tpl_dwposes, anchor_idx=None, conf_th=0.9):
         bone_chain = [
             # Spine: Nose-Neck
             ((2, 3), 2, [0, 1]),  # Move nose and eyes when Nose-Neck changes
+            ((3, 4), 4, [11, 12, 13, 14, 15, 16]),  # Neck->Tail (spine), carries both back legs (owner 2026-11-30)
 
             # Left front leg
             ((3, 5), 5, [6, 7]),         # Neck→L_Shoulder, propagate to elbow+paw

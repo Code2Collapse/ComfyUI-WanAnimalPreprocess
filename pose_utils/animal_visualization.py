@@ -72,7 +72,7 @@ ANIMAL_KP_COLORS = [
     [0, 85, 255],     # L_B_Paw
     [0, 0, 255],      # R_Hip
     [85, 0, 255],     # R_Knee
-    [170, 0, 255],    # R_B_Paw
+    [255, 0, 170],    # R_B_Paw (own colour; was L_Eye's)
 ]
 
 
