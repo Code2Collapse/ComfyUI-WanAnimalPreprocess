@@ -233,7 +233,7 @@ def draw_bodypose_aligned(canvas, candidate, subset, score, plan=None):
             if -1 in index:
                 continue
 
-            alpha = max(conf[0] * conf[1], 0) if conf[0] > 0 and conf[1] > 0 else 0
+            alpha = max(conf[0] * conf[1], 0) if conf[0] > 0 and conf[1] > 0 else 0.35  # upstream: weak head = dimmed
             if conf[0] == 0 or conf[1] == 0:
                 alpha = 0
 

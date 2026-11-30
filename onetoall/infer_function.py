@@ -333,8 +333,9 @@ def align_to_pose(ref_dwpose, tpl_dwposes, anchor_idx=None, conf_th=0.9):
 
         for (p1, p2), end_joint, propagate_joints in bone_chain:
             ratio = ratios.get((p1, p2), 1.0)
-            x_offset = (candidate[p1][0] - candidate[p2][0]) * (1.0 - ratio)
-            y_offset = (candidate[p1][1] - candidate[p2][1]) * (1.0 - ratio)
+            parent = p2 if end_joint == p1 else p1  # (2, 3) lists the moved joint (Nose) first
+            x_offset = (candidate[parent][0] - candidate[end_joint][0]) * (1.0 - ratio)
+            y_offset = (candidate[parent][1] - candidate[end_joint][1]) * (1.0 - ratio)
 
             # Move end joint and all downstream joints
             joints_to_move = [end_joint] + propagate_joints

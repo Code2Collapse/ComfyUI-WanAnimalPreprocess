@@ -481,6 +481,9 @@ def retarget_pose(src_skeleton, dst_skeleton, all_src_skeleton,
         if ratio == -1:
             if ratio_list[0] != -1 and ratio_list[1] != -1:
                 ratio_list[idx] = (ratio_list[0] + ratio_list[1]) / 2
+    # Still unknown (bone 0 or 1 itself zero-length): keep the template length. A -1 left here
+    # multiplies the bone by -1 in get_scaled_pose/rescale_skeleton and mirrors its subtree.
+    ratio_list = [1.0 if r == -1 else r for r in ratio_list]
 
     ratio_list, src_length_list, dst_length_list = rescale_shorten_skeleton(
         ratio_list, src_length_list, dst_length_list

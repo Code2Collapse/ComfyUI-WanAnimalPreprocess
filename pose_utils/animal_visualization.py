@@ -101,6 +101,10 @@ def draw_animal_pose(
     """
     H, W, C = img.shape
     stickwidth = max(int(min(H, W) / stick_width_norm), 1)
+    if not draw_head:
+        # Hide eyes AND nose (dots + Nose-Neck limb), as draw_animal_pose_new and upstream do.
+        kp2ds = np.array(kp2ds, dtype=np.float32, copy=True)
+        kp2ds[[0, 1, 2], 2] = 0
 
     # Build limb list
     limb_seq = list(ANIMAL_LIMB_SEQ)
