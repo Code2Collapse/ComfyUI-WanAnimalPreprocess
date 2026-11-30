@@ -63,6 +63,9 @@ jobs:
           pip install -r ComfyUI_windows_portable/ComfyUI/requirements.txt
           pip install "comfyui-frontend-package==${FRONTEND_VERSION}"
           if [ -f "Custom_Nodes/$PACK/requirements.txt" ]; then pip install -r "Custom_Nodes/$PACK/requirements.txt"; fi
+          # requirements.txt is deliberately all commented out (owner, 2026-02-09); the pack imports cv2 at load time,
+          # which ComfyUI core does not install, so the boot check needs it here (failed since 2026-11-23 without it)
+          pip install opencv-python-headless
           echo "COMFYUI_PATH=$GITHUB_WORKSPACE/ComfyUI_windows_portable/ComfyUI" >> "$GITHUB_ENV"
           echo "C2C_COMFY_CORE=$GITHUB_WORKSPACE/ComfyUI_windows_portable/ComfyUI" >> "$GITHUB_ENV"
 
