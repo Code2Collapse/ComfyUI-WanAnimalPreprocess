@@ -49,16 +49,48 @@ def _validate_optional_image_batch(tensor, name="IMAGE"):
         _validate_image_batch(tensor, name)
 
 
+def _detection_onnx_list():
+    """L9.493: only .onnx files are detection models; ViTPose's external-data sidecars (*.bin) and other files in
+    models/detection are not. A saved value outside this list still validates (VALIDATE_INPUTS) and gets a clear
+    message from _check_onnx_file instead of being dropped."""
+    names = folder_paths.get_filename_list("detection")
+    onnx = [n for n in names if n.lower().endswith(".onnx")]
+    return onnx or names
+
+
+def _check_onnx_file(field, name):
+    """Plain-English check before onnxruntime sees the file (raw INVALID_PROTOBUF otherwise)."""
+    fix = (f"Pick an .onnx detection model in '{field}' on ONNX Animal Detection Model Loader, or put the ONNX file "
+           "in ComfyUI/models/detection and press R to refresh.")
+    if not name:
+        raise ValueError(f"ONNX Animal Detection Model Loader: no file chosen for '{field}'. {fix}")
+    path = folder_paths.get_full_path("detection", name)
+    if not path or not os.path.isfile(path):
+        raise ValueError(f"ONNX Animal Detection Model Loader: '{field}' = '{name}' was not found in "
+                         f"models/detection. {fix}")
+    if not name.lower().endswith(".onnx"):
+        raise ValueError(f"ONNX Animal Detection Model Loader: '{field}' = '{name}' is not an ONNX model (it is "
+                         f"probably a weights sidecar that sits next to its .onnx file). {fix}")
+    size = os.path.getsize(path)
+    with open(path, "rb") as fh:
+        head = fh.read(64)
+    if size < 1024 or head.startswith(b"version https://git-lfs") or head.lstrip().lower().startswith((b"<html", b"<!doctype")):
+        raise ValueError(f"ONNX Animal Detection Model Loader: '{field}' = '{path}' is not a complete ONNX file "
+                         f"({size} bytes - an unfinished download, a Git LFS pointer or a web page). Download the "
+                         "file again into ComfyUI/models/detection.")
+    return path
+
+
 class OnnxAnimalDetectionModelLoader:
     @classmethod
     def INPUT_TYPES(s):
         return {
             "required": {
-                "vitpose_model": (folder_paths.get_filename_list("detection"), {
+                "vitpose_model": (_detection_onnx_list(), {
                     "tooltip": "ViTPose ONNX model for animal pose estimation. "
                                "Loaded from 'ComfyUI/models/detection' folder.",
                 }),
-                "yolo_model": (folder_paths.get_filename_list("detection"), {
+                "yolo_model": (_detection_onnx_list(), {
                     "tooltip": "YOLOv8 ONNX model for animal detection. "
                                "Loaded from 'ComfyUI/models/detection' folder.",
                 }),
@@ -86,16 +118,35 @@ class OnnxAnimalDetectionModelLoader:
     def IS_CHANGED(cls, **kwargs):
         return hash_args_and_kwargs(**kwargs)
 
+    @classmethod
+    def VALIDATE_INPUTS(cls, vitpose_model, yolo_model):
+        # L9.493: the combos list .onnx files only; a saved non-.onnx value must still load and reach the clear
+        # message in _check_onnx_file, so the list check is done here instead of by core ("Value not in list").
+        return True
+
     def loadmodel(self, vitpose_model, yolo_model, dataset, onnx_device):
         with torch.inference_mode():
             return self._loadmodel_impl(vitpose_model, yolo_model, dataset, onnx_device)
 
     def _loadmodel_impl(self, vitpose_model, yolo_model, dataset, onnx_device):
-        vitpose_model_path = folder_paths.get_full_path_or_raise("detection", vitpose_model)
-        yolo_model_path = folder_paths.get_full_path_or_raise("detection", yolo_model)
+        vitpose_model_path = _check_onnx_file("vitpose_model", vitpose_model)
+        yolo_model_path = _check_onnx_file("yolo_model", yolo_model)
 
-        vitpose = ViTPose(vitpose_model_path, onnx_device)
-        yolo = Yolo(yolo_model_path, onnx_device, cat_id=ANIMAL_CAT_IDS, select_type='max')
+        loaded = {}
+        for field, name, path in (("vitpose_model", vitpose_model, vitpose_model_path),
+                                  ("yolo_model", yolo_model, yolo_model_path)):
+            try:
+                if field == "vitpose_model":
+                    loaded[field] = ViTPose(path, onnx_device)
+                else:
+                    loaded[field] = Yolo(path, onnx_device, cat_id=ANIMAL_CAT_IDS, select_type='max')
+            except Exception as exc:  # noqa: BLE001 - onnxruntime raises its own pybind types
+                if "PROTOBUF" not in str(exc).upper() and "INVALID_GRAPH" not in str(exc).upper():
+                    raise
+                raise ValueError(f"ONNX Animal Detection Model Loader: onnxruntime could not read '{field}' = "
+                                 f"'{path}' as a model ({str(exc).strip()[:160]}). Download the .onnx file again "
+                                 "into ComfyUI/models/detection, or pick another file in this field.") from None
+        vitpose, yolo = loaded["vitpose_model"], loaded["yolo_model"]
 
         model = {
             "vitpose": vitpose,
