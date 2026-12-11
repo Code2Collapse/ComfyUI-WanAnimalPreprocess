@@ -201,3 +201,8 @@ shown. Saved workflows are unchanged.
 - 2026-12-09: ONNX Animal Detection Model Loader lists only `.onnx` files in `vitpose_model` and `yolo_model` (ViTPose's `*_data.bin` weight sidecar was offered and failed with a raw INVALID_PROTOBUF). A saved workflow that still names another file loads unchanged and gets a plain message naming the field and the fix; empty, Git LFS pointer and web-page files are reported the same way.
 - 2026-11-30: One-to-All alignment now matches upstream (ssj9596/One-to-All-Animation b3c9d886): the nose bone scales toward the neck, `draw_head` off hides the nose too, weak head limbs are drawn dimmed instead of hidden, and a zero-length spine bone no longer mirrors the pose. Pose images from these paths can differ slightly from earlier versions.
 - 2026-11-30 (owner): the skeleton root is now the neck, so head movement no longer slides the body; the One-to-All spine (neck->tail) ratio is applied and carries the back legs; the right back paw has its own colour in both palettes.
+
+## Shared editor window and text size (2026-12-11)
+
+- The shared C2C interface files match ComfyUI-CustomNodePacks again: the smallest labels are 11 px instead of 10 px (chart ticks, help badge, chips).
+- The shared editor window can now belong to a node: Cancel puts the old values back, Save is one undo step, and a node deleted while the window is open is reported instead of written. No node of this pack uses that yet. Saved workflows are unchanged.
