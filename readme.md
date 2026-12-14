@@ -210,3 +210,7 @@ shown. Saved workflows are unchanged.
 ## Shared C2C interface files synced (2026-12-12)
 
 - Nodes 2.0: C2C panels fill their row, a new node keeps the height it is shown with, and the ? help button sits in the node header instead of over the first control (shared files match ComfyUI-CustomNodePacks, L9.516). Saved workflows are unchanged.
+
+## Stop button (2026-12-14, L9.525)
+
+- The Stop button now ends the pose heat-map blur and skeleton drawing loops between frames. Results are unchanged (bit-identical outputs measured before/after).

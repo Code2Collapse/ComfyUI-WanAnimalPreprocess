@@ -6,6 +6,16 @@ import numpy as np
 import math
 import copy
 
+
+def _c2c_interrupt_check():
+    """L9.525: raise ComfyUI's InterruptProcessingException when Stop was pressed; no-op outside ComfyUI."""
+    try:
+        import comfy.model_management as _c2c_mm
+    except Exception:  # noqa: BLE001 - stand-alone / tests without ComfyUI
+        return
+    _c2c_mm.throw_exception_if_processing_interrupted()
+
+
 eps = 0.01
 
 # AP10k keypoint groups
@@ -229,6 +239,7 @@ def draw_bodypose_aligned(canvas, candidate, subset, score, plan=None):
             continue
 
         for n in range(len(subset)):
+            _c2c_interrupt_check()  # L9.525 Stop button
             index = subset[n][np.array(idx_pair) - 1]
             conf = score[n][np.array(idx_pair) - 1]
             if -1 in index:
