@@ -30,6 +30,7 @@ from .pose_utils.pose2d_utils import load_pose_metas_from_kp2ds_seq, crop, bbox_
 from .utils import padding_resize, resize_by_area, resize_to_bounds
 from .pose_utils.animal_visualization import AAPoseMeta, draw_animal_pose_by_meta
 from .retarget_pose import get_retarget_pose
+from .limb_swap_repair import repair_limb_swaps, report_json
 
 # COCO class IDs (1-indexed) for animals detectable by YOLOv8
 # bird(15), cat(16), dog(17), horse(18), sheep(19), cow(20),
@@ -172,15 +173,29 @@ class AnimalPoseAndDetection:
             "optional": {
                 "retarget_image": ("IMAGE", {"default": None,
                                               "tooltip": "Optional reference image for pose retargeting"}),
+                "limb_swap_repair": ("BOOLEAN", {"default": False,
+                    "tooltip": "EXPERIMENTAL (off = unchanged output). Fixes left/right leg swaps: per frame, each "
+                               "front/hind leg joint is re-assigned to the left or right leg by a 2x2 Hungarian "
+                               "match on distance to the previous frame plus bone-length symmetry (both sides "
+                               "share one median bone length). Runs before retargeting and drawing."}),
+                "limb_swap_bone_weight": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 10.0, "step": 0.05,
+                    "tooltip": "Limb swap repair: weight of the bone-length term against the frame-to-frame "
+                               "distance term. 0 = temporal match only."}),
+                "limb_swap_min_gain": ("FLOAT", {"default": 0.1, "min": 0.0, "max": 5.0, "step": 0.01,
+                    "tooltip": "Limb swap repair: a swap is applied only when it lowers the cost by more than this "
+                               "(in neck-to-tail lengths). Higher = fewer, surer swaps; legs that really cross "
+                               "do not flicker."}),
             },
         }
 
-    RETURN_TYPES = ("POSEDATA", "STRING", "BBOX")
-    RETURN_NAMES = ("pose_data", "key_frame_body_points", "bboxes")
+    RETURN_TYPES = ("POSEDATA", "STRING", "BBOX", "STRING")
+    RETURN_NAMES = ("pose_data", "key_frame_body_points", "bboxes", "limb_swap_report")
     OUTPUT_TOOLTIPS = (
         "Animal pose dict bundle. Feed into Draw Animal ViT Pose.",
         "Key-frame body keypoints as JSON string.",
         "Frame 0's body box (x1, y1, x2, y2) as a one-item list - not one box per frame.",
+        "Limb swap repair report as JSON: {\"enabled\": false} when off; otherwise every swap as "
+        "[frame, \"front\"|\"hind\", joint] and per-pair counts.",
     )
     FUNCTION = "process"
     CATEGORY = "WanAnimalPreprocess"
@@ -190,13 +205,16 @@ class AnimalPoseAndDetection:
     def IS_CHANGED(cls, **kwargs):
         return hash_args_and_kwargs(**kwargs)
 
-    def process(self, model, images, width, height, retarget_image=None):
+    def process(self, model, images, width, height, retarget_image=None,
+                limb_swap_repair=False, limb_swap_bone_weight=1.0, limb_swap_min_gain=0.1):
         _validate_image_batch(images, "AnimalPoseAndDetection.images")
         _validate_optional_image_batch(retarget_image, "AnimalPoseAndDetection.retarget_image")
         with torch.inference_mode():
-            return self._process_impl(model, images, width, height, retarget_image)
+            return self._process_impl(model, images, width, height, retarget_image,
+                                      limb_swap_repair, limb_swap_bone_weight, limb_swap_min_gain)
 
-    def _process_impl(self, model, images, width, height, retarget_image=None):
+    def _process_impl(self, model, images, width, height, retarget_image=None,
+                      limb_swap_repair=False, limb_swap_bone_weight=1.0, limb_swap_min_gain=0.1):
         detector = model["yolo"]
         pose_model = model["vitpose"]
         dataset = model.get("dataset", "ap10k")
@@ -284,6 +302,13 @@ class AnimalPoseAndDetection:
         kp2ds = np.concatenate(kp2ds, 0)
         pose_metas = load_pose_metas_from_kp2ds_seq(kp2ds, width=W, height=H)
 
+        # L9.450 #14 (experimental, opt-in): relabel left/right leg joints before retargeting and drawing.
+        if limb_swap_repair:
+            pose_metas, swap_report = repair_limb_swaps(
+                pose_metas, bone_weight=float(limb_swap_bone_weight), min_gain=float(limb_swap_min_gain))
+        else:
+            swap_report = {"enabled": False}
+
         # Retarget or convert poses
         if retarget_image is not None and refer_pose_meta is not None:
             retarget_pose_metas = get_retarget_pose(pose_metas[0], refer_pose_meta, pose_metas, None, None)
@@ -329,7 +354,7 @@ class AnimalPoseAndDetection:
             "dataset": dataset,
         }
 
-        return (pose_data, json.dumps(points_dict_list), [bbox_ints])
+        return (pose_data, json.dumps(points_dict_list), [bbox_ints], report_json(swap_report))
 
 
 class DrawAnimalViTPose:
