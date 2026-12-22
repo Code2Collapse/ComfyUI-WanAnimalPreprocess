@@ -32,10 +32,7 @@ import json
 
 import numpy as np
 
-try:
-    from .retarget_pose import keypoint_list
-except ImportError:  # loaded as a top-level module (tests, scripts)
-    from retarget_pose import keypoint_list
+from .retarget_pose import keypoint_list
 
 try:
     from scipy.optimize import linear_sum_assignment as _lsa
