@@ -82,6 +82,20 @@ Recommended: `yolov8m.onnx` or `yolov8l.onnx` for good balance of speed and accu
 
 ## Nodes
 
+WanAnimalPreprocessor registers **5 nodes**. Every node's parameters, defaults and tooltips are in [NODE_REFERENCE.md](NODE_REFERENCE.md), generated from the code, so it cannot drift. This list is generated from the same registration (`tools/c2c_readme_nodes.py` in the C2C workspace).
+
+### 🐺 C2C/🐾 Wan Animal Preprocess
+
+| Node | id | What it does |
+|---|---|---|
+| Animal Pose and Detection | [`AnimalPoseAndDetection`](NODE_REFERENCE.md#animalposeanddetection) | Detects animal poses from images using ViTPose (AP10k/APT36k) and YOLO. |
+| Animal Pose Detection OneToAll Animation | [`AnimalPoseDetectionOneToAllAnimation`](NODE_REFERENCE.md#animalposedetectiononetoallanimation) | Specialized animal pose detection and alignment for OneToAllAnimation model. |
+| Animal Pose Retarget Prompt Helper | [`AnimalPoseRetargetPromptHelper`](NODE_REFERENCE.md#animalposeretargetprompthelper) | Generates text prompts for animal pose retargeting based on visibility of limbs in the template pose. |
+| Draw Animal ViTPose | [`DrawAnimalViTPose`](NODE_REFERENCE.md#drawanimalvitpose) | Draws animal pose skeleton images from pose data (AP10k/APT36k format). |
+| ONNX Animal Detection Model Loader | [`OnnxAnimalDetectionModelLoader`](NODE_REFERENCE.md#onnxanimaldetectionmodelloader) | Loads ONNX models for animal pose detection. |
+
+## Node details
+
 ### ONNX Animal Detection Model Loader
 Loads ViTPose and YOLO ONNX models.
 
