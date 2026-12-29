@@ -50,20 +50,23 @@ def _validate_optional_image_batch(tensor, name="IMAGE"):
         _validate_image_batch(tensor, name)
 
 
+NO_MODELS = "(place .onnx models in ComfyUI/models/detection)"      # an empty list shows "undefined" on the node
+
+
 def _detection_onnx_list():
     """L9.493: only .onnx files are detection models; ViTPose's external-data sidecars (*.bin) and other files in
     models/detection are not. A saved value outside this list still validates (VALIDATE_INPUTS) and gets a clear
     message from _check_onnx_file instead of being dropped."""
     names = folder_paths.get_filename_list("detection")
     onnx = [n for n in names if n.lower().endswith(".onnx")]
-    return onnx or names
+    return onnx or names or [NO_MODELS]
 
 
 def _check_onnx_file(field, name):
     """Plain-English check before onnxruntime sees the file (raw INVALID_PROTOBUF otherwise)."""
     fix = (f"Pick an .onnx detection model in '{field}' on ONNX Animal Detection Model Loader, or put the ONNX file "
            "in ComfyUI/models/detection and press R to refresh.")
-    if not name:
+    if not name or name == NO_MODELS:
         raise ValueError(f"ONNX Animal Detection Model Loader: no file chosen for '{field}'. {fix}")
     path = folder_paths.get_full_path("detection", name)
     if not path or not os.path.isfile(path):
